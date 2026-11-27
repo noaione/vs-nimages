@@ -2,7 +2,7 @@
 //!
 //! The crate is split in two halves:
 //!
-//! * safe, VapourSynth-free algorithm modules ([`book_peak`], [`deblur`], [`gray_shades`],
+//! * the VapourSynth-free algorithm modules, now the `nimages` crate ([`book_peak`], [`deblur`], [`gray_shades`],
 //!   [`histogram`], [`levels`], [`median`], [`peaks`], [`posterize`]) that hold all of the
 //!   behaviour, so they can be tested without a core
 //! * the filter layer in [`filters`] and the device layer in `gpu`, the two
@@ -17,18 +17,13 @@
 mod error;
 mod filters;
 mod gpu;
-mod luma;
 mod vulkan;
 
-pub mod book_peak;
-pub mod deblur;
-pub mod gray_shades;
-pub mod histogram;
-pub mod levels;
-pub mod median;
-pub mod peaks;
-pub mod posterize;
-pub mod round;
+// The algorithms live in the `nimages` crate; re-exported so `crate::levels` and
+// `vs_nimages::levels` keep resolving.
+pub use nimages::{
+    book_peak, deblur, gray_shades, histogram, levels, luma, median, peaks, posterize, round,
+};
 
 use filters::{Deblur, Levels, PeakGrayShades, PeakStats, Posterize};
 

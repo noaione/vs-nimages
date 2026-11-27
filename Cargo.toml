@@ -11,12 +11,17 @@ repository = "https://github.com/noaione/vs-nimages"
 homepage = "https://github.com/noaione/vs-nimages"
 rust-version = "1.95.0"
 
+[workspace]
+members = [".", "crates/nimages"]
+
 [lib]
 # `cdylib` is the VapourSynth plugin; `rlib` exists so the integration tests in
 # `tests/` can link the algorithm modules directly.
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+nimages = { path = "crates/nimages" }
+
 # Upstream carries the Vulkan half: `vulkan` enables the ash-based
 # `VSVULKANAPI` table, which `src/vulkan.rs` wraps.
 vapoursynth4-rs = { version = "0.6.0", default-features = false, features = [

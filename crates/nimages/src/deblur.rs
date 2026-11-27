@@ -20,7 +20,7 @@
 /// The sample range the kernels work in: the reference's `[0, 1]` times 255.
 const CODE_VALUES: f32 = 255.0;
 /// The luma weights the reference applies to the gamma-encoded channels.
-pub(crate) const LUMA_WEIGHTS: [f32; 3] = [0.2126, 0.7152, 0.0722];
+pub const LUMA_WEIGHTS: [f32; 3] = [0.2126, 0.7152, 0.0722];
 /// The pedestal the deconvolution adds, in code values (`1 / 255` of `[0, 1]`).
 ///
 /// It keeps the multiplicative update away from zero-locking at pure black.
@@ -47,7 +47,7 @@ pub const MAX_RADIUS: f32 = 16.0;
 /// The largest number of refinement passes a caller may ask for.
 pub const MAX_ITERATIONS: u32 = 64;
 /// The most taps any kernel can have, which is what `MAX_RADIUS` truncates to.
-pub(crate) const MAX_KERNEL_TAPS: usize = 2 * ((TRUNCATE * MAX_RADIUS + 0.5) as usize) + 1;
+pub const MAX_KERNEL_TAPS: usize = 2 * ((TRUNCATE * MAX_RADIUS + 0.5) as usize) + 1;
 /// The tap count at which the register accumulator stops paying.
 ///
 /// Measured on a 2903x4128 plane: the vertical pass is 1.29x to 1.41x faster
@@ -1059,7 +1059,7 @@ fn reflected_tap(source: &[f32], index: isize, weights: &[f32], radius: usize) -
 
 /// Folds an out-of-range index back into `0..length` by repeating the edge
 /// sample, which is scipy's `mode="reflect"`.
-pub(crate) fn reflect(index: isize, length: usize) -> usize {
+pub fn reflect(index: isize, length: usize) -> usize {
     if length == 0 {
         return 0;
     }
@@ -1279,7 +1279,7 @@ fn clamp(value: f32, low: f32, high: f32) -> f32 {
 /// without a core. The filter layer has already refused a format `Deblur`
 /// does not accept.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum SampleFormat {
+pub enum SampleFormat {
     /// Integer samples of 8 to 16 bits.
     Integer(u32),
     /// 32 bit float samples, in the reference's `[0, 1]` range.
@@ -1293,23 +1293,23 @@ pub(crate) enum SampleFormat {
 /// exactly as the host does. The two must stay in step, and the tests below
 /// pin both depths.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) struct Quantisation {
+pub struct Quantisation {
     /// Samples to code values.
-    pub(crate) scale: f32,
+    pub scale: f32,
     /// Code values to samples.
-    pub(crate) inverse: f64,
+    pub inverse: f64,
     /// Bytes one sample occupies.
-    pub(crate) bytes: usize,
+    pub bytes: usize,
     /// Whether the samples are floats, which have no rounding step.
-    pub(crate) float: bool,
+    pub float: bool,
     /// The largest integer sample value, or zero on the float path.
-    pub(crate) max_value: f64,
+    pub max_value: f64,
 }
 
 impl Quantisation {
     /// Resolves the scale for `format`, or `None` outside 8 to 16 bit integers.
     #[must_use]
-    pub(crate) fn new(format: SampleFormat) -> Option<Self> {
+    pub fn new(format: SampleFormat) -> Option<Self> {
         match format {
             SampleFormat::Float32 => Some(Self {
                 scale: CODE_VALUES,
@@ -1339,7 +1339,7 @@ impl Quantisation {
 /// weight table. The radius is the reflection distance at each border, which
 /// is also the offset of tap zero from the output sample.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) struct Gaussian {
+pub struct Gaussian {
     taps: [f32; MAX_KERNEL_TAPS],
     count: usize,
     radius: usize,
@@ -1348,7 +1348,7 @@ pub(crate) struct Gaussian {
 impl Gaussian {
     /// Builds the kernel `sigma` selects with the host path's rule.
     #[must_use]
-    pub(crate) fn new(sigma: f32) -> Self {
+    pub fn new(sigma: f32) -> Self {
         let mut taps = [0.0f32; MAX_KERNEL_TAPS];
         let (radius, count) = kernel_taps(sigma, &mut taps);
         Self {
@@ -1360,51 +1360,51 @@ impl Gaussian {
 
     /// The taps both axes read.
     #[must_use]
-    pub(crate) fn taps(&self) -> &[f32] {
+    pub fn taps(&self) -> &[f32] {
         self.taps.get(..self.count).unwrap_or_default()
     }
 
     /// How many taps there are.
     #[must_use]
-    pub(crate) fn count(&self) -> usize {
+    pub fn count(&self) -> usize {
         self.count
     }
 
     /// The horizontal radius, in pixels.
     #[must_use]
-    pub(crate) fn horizontal_radius(&self) -> usize {
+    pub fn horizontal_radius(&self) -> usize {
         self.radius
     }
 
     /// The vertical radius, in pixels.
     #[must_use]
-    pub(crate) fn vertical_radius(&self) -> usize {
+    pub fn vertical_radius(&self) -> usize {
         self.radius
     }
 }
 
 /// The edge mask's parameters, in 8 bit levels.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) struct Mask {
+pub struct Mask {
     /// Edge threshold in 8 bit levels.
-    pub(crate) threshold: f32,
+    pub threshold: f32,
     /// Ramp width of the smoothstep, floored away from zero.
-    pub(crate) ramp: f32,
+    pub ramp: f32,
     /// The Sobel response of a full black to white step, in 8 bit levels.
-    pub(crate) sobel_span: f32,
+    pub sobel_span: f32,
 }
 
 /// The blend's constants, in 8 bit code values.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) struct Blend {
+pub struct Blend {
     /// Extra excursion past the local extremes, in 8 bit steps.
-    pub(crate) overshoot: f32,
+    pub overshoot: f32,
     /// The deconvolution's pedestal.
-    pub(crate) pedestal: f32,
+    pub pedestal: f32,
     /// Floor under the deconvolution's division.
-    pub(crate) division_floor: f32,
+    pub division_floor: f32,
     /// The 8 bit code value range.
-    pub(crate) code_values: f32,
+    pub code_values: f32,
 }
 
 /// Everything a device `Deblur` kernel is told.
@@ -1415,25 +1415,25 @@ pub(crate) struct Blend {
 /// applies. A shader repeats these steps, so it is told the resolved values
 /// instead of deriving them again.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) struct Plan {
+pub struct Plan {
     /// Which candidate the shader builds.
-    pub(crate) method: Method,
+    pub method: Method,
     /// How much of the candidate is blended back.
-    pub(crate) strength: f32,
+    pub strength: f32,
     /// Refinement passes, `Method::Deconvolution` only.
-    pub(crate) iterations: u32,
+    pub iterations: u32,
     /// The Gaussian of the assumed blur.
-    pub(crate) gaussian: Gaussian,
+    pub gaussian: Gaussian,
     /// The edge detector's prefilter.
-    pub(crate) prefilter: Gaussian,
+    pub prefilter: Gaussian,
     /// The mask's own blur.
-    pub(crate) mask_blur: Gaussian,
+    pub mask_blur: Gaussian,
     /// The edge mask's parameters.
-    pub(crate) mask: Mask,
+    pub mask: Mask,
     /// The blend's constants.
-    pub(crate) blend: Blend,
+    pub blend: Blend,
     /// How samples scale in and out.
-    pub(crate) quantisation: Quantisation,
+    pub quantisation: Quantisation,
 }
 
 impl Plan {
@@ -1444,7 +1444,7 @@ impl Plan {
     /// layer refuses both before a node is registered, so a device path treats
     /// `None` as a frame that stays on the host.
     #[must_use]
-    pub(crate) fn new(params: &Params, format: SampleFormat) -> Option<Self> {
+    pub fn new(params: &Params, format: SampleFormat) -> Option<Self> {
         params.validate().ok()?;
         Some(Self {
             method: params.method,

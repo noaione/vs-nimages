@@ -24,7 +24,7 @@ const ROUND: u32 = 32_768;
 ///
 /// Three 8-bit samples peak at 255 * 65536 before the rounding term, which fits
 /// a `u32`, and the shift brings the result back under 256.
-pub(crate) fn luma(red: u8, green: u8, blue: u8) -> u8 {
+pub fn luma(red: u8, green: u8, blue: u8) -> u8 {
     let sum = u32::from(red) * RED + u32::from(green) * GREEN + u32::from(blue) * BLUE + ROUND;
     u8::try_from(sum >> 16).unwrap_or(u8::MAX)
 }
@@ -34,7 +34,7 @@ pub(crate) fn luma(red: u8, green: u8, blue: u8) -> u8 {
 /// Three 16-bit samples peak at 65535 * 65536 = 4 294 901 760 before the
 /// rounding term and at 4 294 934 528 with it, both under `u32::MAX`, so the
 /// wide samples need no 64-bit path.
-pub(crate) fn luma_u16(red: u16, green: u16, blue: u16) -> u16 {
+pub fn luma_u16(red: u16, green: u16, blue: u16) -> u16 {
     let sum = u32::from(red) * RED + u32::from(green) * GREEN + u32::from(blue) * BLUE + ROUND;
     u16::try_from(sum >> 16).unwrap_or(u16::MAX)
 }
@@ -45,7 +45,7 @@ pub(crate) fn luma_u16(red: u16, green: u16, blue: u16) -> u16 {
 /// the four slices to the same width, so the minimum is the width; a mismatched
 /// call writes fewer samples rather than panicking, because the release profile
 /// aborts the host on a panic.
-pub(crate) fn rows_u8(red: &[u8], green: &[u8], blue: &[u8], out: &mut [u8]) {
+pub fn rows_u8(red: &[u8], green: &[u8], blue: &[u8], out: &mut [u8]) {
     let count = red.len().min(green.len()).min(blue.len()).min(out.len());
     if count == 0 {
         return;
@@ -74,7 +74,7 @@ pub(crate) fn rows_u8(red: &[u8], green: &[u8], blue: &[u8], out: &mut [u8]) {
 /// The sample count is the shortest of the four lengths, measured in samples;
 /// each row holds `count * 2` bytes. The same reasoning as [`rows_u8`] applies
 /// to a mismatched call.
-pub(crate) fn rows_u16(red: &[u8], green: &[u8], blue: &[u8], out: &mut [u16]) {
+pub fn rows_u16(red: &[u8], green: &[u8], blue: &[u8], out: &mut [u16]) {
     let count = (red.len() / 2)
         .min(green.len() / 2)
         .min(blue.len() / 2)

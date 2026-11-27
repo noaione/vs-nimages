@@ -3,6 +3,9 @@
 ### unreleased
 
 **Changed**:
+- the algorithms (levels, peak detection, book fallback, posterize, deblur)
+  moved into a VapourSynth-free `nimages` crate under `crates/`; `vs-nimages`
+  keeps the plugin surface and the Vulkan paths.
 - `PeakStats(book_peak_fallback=True)` no longer requires dark content on a
   page before it inherits the book peak, matching post-processor. this
   diverges from `nmanga`, which skips such pages.

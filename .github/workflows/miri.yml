@@ -49,4 +49,4 @@ jobs:
         run: cargo +nightly miri setup
 
       - name: check algorithm unit tests with Miri
-        run: cargo +nightly miri test --locked --lib -- --test-threads=1
+        run: cargo +nightly miri test --workspace --locked --lib -- --test-threads=1

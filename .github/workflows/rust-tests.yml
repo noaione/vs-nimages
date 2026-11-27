@@ -43,13 +43,13 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: check formatting
-        run: cargo fmt --check
+        run: cargo fmt --all --check
 
       - name: run Clippy
-        run: cargo clippy --all-targets --locked -- -D warnings
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
       - name: run Rust tests
-        run: cargo test --locked
+        run: cargo test --workspace --locked
 
       - name: install image sequence codec libraries
         run: |

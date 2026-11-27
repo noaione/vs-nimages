@@ -123,6 +123,14 @@ carries a `parity` of `nmanga`, `diverges` or `reference-only` plus the
 
 ## source layout
 
+the repository is a cargo workspace. `crates/nimages` is the VapourSynth-free
+algorithm crate: `book_peak`, `deblur`, `gray_shades`, `histogram`, `levels`,
+`luma`, `median`, `peaks`, `posterize` and `round`, each described below. the
+root `vs-nimages` crate re-exports them from `src/lib.rs`, so `crate::levels`
+and `vs_nimages::levels` still resolve. the Vulkan code stays in `vs-nimages`.
+paths below that start with `src/` for these modules now live under
+`crates/nimages/src/`. run `cargo test --workspace --locked`.
+
 - `src/lib.rs`: plugin declaration through `declare_plugin!`, and the five filter
   registrations.
 - `src/error.rs`: `NImagesError`, the type that crosses the boundary.
