@@ -268,6 +268,8 @@ struct LevelCase {
     white: f64,
     gamma: f64,
     expect: Vec<u8>,
+    percent_black: f64,
+    percent_expect: Vec<u8>,
 }
 
 #[derive(Deserialize)]
@@ -292,6 +294,25 @@ fn level_tables_cover_every_input_value() {
         assert_eq!(
             table.as_slice(),
             case.expect.as_slice(),
+            "b={} w={} g={}",
+            case.black,
+            case.white,
+            case.gamma
+        );
+    }
+}
+
+#[test]
+fn percent_black_tables_match_the_rounded_reference() {
+    let fixtures: LevelFixtures = load("levels.json");
+    for case in &fixtures.cases {
+        let black = levels::percent_black(case.black as i64);
+        assert_eq!(black, case.percent_black, "b={}", case.black);
+        let table = levels::levels_lut(black, case.white, case.gamma)
+            .unwrap_or_else(|error| panic!("b={}: {error:?}", case.black));
+        assert_eq!(
+            table.as_slice(),
+            case.percent_expect.as_slice(),
             "b={} w={} g={}",
             case.black,
             case.white,

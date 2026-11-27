@@ -103,6 +103,14 @@ pub fn validate(black: f64, white: f64, gamma: f64) -> Result<(), LevelError> {
     Ok(())
 }
 
+/// An 8-bit black point as post-processor's ImageMagick-style `-level` sees it:
+/// a percentage rounded to two places, converted back. a peak of 29 becomes
+/// 28.9935. `levels_lut` takes the result, so callers opt in.
+#[must_use]
+pub fn percent_black(black: i64) -> f64 {
+    round_to_places(black as f64 / 255.0 * 100.0, 2) / 100.0 * 255.0
+}
+
 /// Builds the 256-entry `GRAY8` lookup table for a level operation.
 ///
 /// # Errors

@@ -660,6 +660,10 @@ def build_shade_fixtures(nmanga: Nmanga) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
+def percent_black(black: int) -> float:
+    return round(black / 255.0 * 100.0, 2) / 100.0 * 255.0
+
+
 def levels_parameters() -> list[dict[str, Any]]:
     return [
         {"black": 0.0, "white": 255.0, "gamma": 1.0},
@@ -687,7 +691,16 @@ def build_level_fixtures(nmanga: Nmanga) -> dict[str, Any]:
             np.asarray(nmanga.apply_levels(source, params["black"], params["white"], params["gamma"])).ravel().tolist()
         )
         assert len(table) == 256
-        cases.append({**params, "expect": [int(value) for value in table]})
+        # The plugin's 8-bit Levels rounds the black point to a two-place
+        # percentage first, as post-processor does (docs/FINDINGS.md §3.10).
+        black = percent_black(int(params["black"]))
+        percent_table = np.asarray(nmanga.apply_levels(source, black, params["white"], params["gamma"])).ravel().tolist()
+        cases.append({
+            **params,
+            "expect": [int(value) for value in table],
+            "percent_black": black,
+            "percent_expect": [int(value) for value in percent_table],
+        })
 
     gamma_cases = [
         {"black_level": black, "expect": reference_gamma(black)} for black in (0, 1, 5, 12, 37, 60, 100, 127)

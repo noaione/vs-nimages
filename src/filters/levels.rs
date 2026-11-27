@@ -17,8 +17,9 @@ use vapoursynth4_rs::{ColorFamily, SampleType, core::CoreRef, ffi, key};
 use crate::error::{NImagesError, Result};
 use crate::gpu;
 use crate::gpu::map::Map;
-use crate::levels::{automatic_gamma_for_range, levels_lut, levels_lut_u16, validate};
-use crate::round::round_to_places;
+use crate::levels::{
+    automatic_gamma_for_range, levels_lut, levels_lut_u16, percent_black, validate,
+};
 
 use super::{
     Accept, FrameTrace, MappingTable, add_filter, check_frame_format, checked_info, describe_frame,
@@ -352,12 +353,6 @@ impl Filter for Levels {
             ffi::VSActivationReason::Error => Err(input_failed("Levels")),
         }
     }
-}
-
-/// An 8-bit black point as post-processor's ImageMagick-style `-level` sees it:
-/// a percentage rounded to two places, converted back.
-fn percent_black(black: i64) -> f64 {
-    round_to_places(black as f64 / 255.0 * 100.0, 2) / 100.0 * 255.0
 }
 
 /// Resolves one parameter set, folding in `peak_offset` and `auto_gamma`.

@@ -336,7 +336,7 @@ def check_levels(fixtures: dict) -> None:
                 source, black=int(case["black"]), white=int(case["white"]), gamma=case["gamma"]
             )
         ).ravel()
-        same(table.tolist(), case["expect"], f"black={case['black']} white={case['white']} gamma={case['gamma']}")
+        same(table.tolist(), case["percent_expect"], f"black={case['black']} white={case['white']} gamma={case['gamma']}")
 
 
 def check_posterize(fixtures: dict) -> None:
