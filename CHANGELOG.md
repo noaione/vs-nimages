@@ -2,7 +2,13 @@
 
 ### unreleased
 
-nothing yet.
+**Changed**:
+- `PeakStats(book_peak_fallback=True)` no longer requires dark content on a
+  page before it inherits the book peak, matching post-processor. this
+  diverges from `nmanga`, which skips such pages.
+- `Levels` rounds an 8-bit black point to a two-place percentage and converts it
+  back before building the curve, as post-processor does, so a black peak of 29
+  levels by 28.9935. 16-bit input is unchanged.
 
 ### [0.4.0] (2026-11-14)
 

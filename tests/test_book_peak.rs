@@ -102,6 +102,18 @@ fn book_resolution_matches_nmanga_and_pillow() {
         for (index, (page, fixture)) in pages.into_iter().zip(case.pages).enumerate() {
             let result = options.resolve(page, shared);
             let want = fixture.expect;
+            // The one deliberate divergence from nmanga (docs/FINDINGS.md §3.7): a page
+            // without dark content inherits the book peak too, as post-processor does.
+            if !page.has_dark && result.used_book_peak {
+                assert!(
+                    !want.used_book_peak,
+                    "{} {index}: nmanga skips it",
+                    case.name
+                );
+                assert!(result.eligible, "{} {index}: eligibility", case.name);
+                assert_eq!(Some(result.peaks.black), shared, "{} {index}", case.name);
+                continue;
+            }
             assert_eq!(
                 result.peaks.black, want.black,
                 "{} {index}: black",

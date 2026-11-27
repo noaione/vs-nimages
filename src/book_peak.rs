@@ -53,7 +53,7 @@ impl BookOptions {
         if result.eligible || (page.peaks.black_found && !too_high) {
             return result;
         }
-        if let Some(black) = consensus.filter(|_| page.has_dark) {
+        if let Some(black) = consensus {
             result.peaks.black = black;
             result.eligible = true;
             result.used_book_peak = true;

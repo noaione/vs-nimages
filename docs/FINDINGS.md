@@ -761,3 +761,14 @@ The 2026-11-14 reference exposes both threshold flags through
 `_find_local_peak_analysis`. The generator now checks all four peak values
 against that entry point before writing fixtures. Cases too large to build as
 images still use the independent reference over their histogram.
+
+### 3.10 Book peak without the dark-content guard, and percent black (2026-11-28)
+
+Two deliberate divergences from `nmanga`, made to match post-processor's
+levelling. `BookOptions::resolve` no longer requires `has_dark` before a page
+inherits the book peak (a page with no shade at or below the upper bound used
+to be skipped), and the 8-bit `Levels` curve rounds its black point to a
+two-place percentage and converts it back, as post-processor's `gray_level`
+does (a peak of 29 levels by 28.9935). `levels_lut` and the 16-bit path are
+unchanged. `tests/test_book_peak.rs` accepts the first divergence for exactly
+the pages it affects; the fixtures remain `nmanga`'s.

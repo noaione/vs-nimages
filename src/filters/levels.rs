@@ -18,6 +18,7 @@ use crate::error::{NImagesError, Result};
 use crate::gpu;
 use crate::gpu::map::Map;
 use crate::levels::{automatic_gamma_for_range, levels_lut, levels_lut_u16, validate};
+use crate::round::round_to_places;
 
 use super::{
     Accept, FrameTrace, MappingTable, add_filter, check_frame_format, checked_info, describe_frame,
@@ -353,6 +354,12 @@ impl Filter for Levels {
     }
 }
 
+/// An 8-bit black point as post-processor's ImageMagick-style `-level` sees it:
+/// a percentage rounded to two places, converted back.
+fn percent_black(black: i64) -> f64 {
+    round_to_places(black as f64 / 255.0 * 100.0, 2) / 100.0 * 255.0
+}
+
 /// Resolves one parameter set, folding in `peak_offset` and `auto_gamma`.
 fn resolve(
     black: i64,
@@ -378,7 +385,7 @@ fn resolve(
     };
     let table = if max_sample == u16::from(u8::MAX) {
         MappingTable::U8(
-            levels_lut(black as f64, white as f64, gamma)
+            levels_lut(percent_black(black), white as f64, gamma)
                 .map_err(|error| NImagesError::new(format!("Levels: {}", error.message())))?,
         )
     } else {
